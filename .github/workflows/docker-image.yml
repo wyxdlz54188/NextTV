@@ -26,14 +26,14 @@ jobs:
       - name: Generate version tags
         id: meta
         run: |
-          # 获取时间戳
           TIMESTAMP=$(date +%Y%m%d-%H%M%S)
-          # 获取分支名（清理特殊字符）
-          BRANCH=$(echo ${{ github.ref_name }} | sed 's/[^a-zA-Z0-9._-]/-/g')
+          BRANCH=$(echo "${{ github.ref_name }}" | sed 's/[^a-zA-Z0-9._-]/-/g')
 
-          # 生成多个标签
-          TAGS="ghcr.io/seqcrafter/nexttv:latest"
-          TAGS="${TAGS},ghcr.io/seqcrafter/nexttv:${BRANCH}-${TIMESTAMP}"
+          # 全小写，且用当前仓库 owner + 固定镜像名
+          IMAGE="ghcr.io/wyxdlz54188/nexttv"
+
+          TAGS="${IMAGE}:latest"
+          TAGS="${TAGS},${IMAGE}:${BRANCH}-${TIMESTAMP}"
 
           echo "tags=${TAGS}" >> $GITHUB_OUTPUT
           echo "Generated tags: ${TAGS}"
@@ -44,6 +44,7 @@ jobs:
         with:
           context: .
           push: true
+          platforms: linux/amd64,linux/arm64
           tags: ${{ steps.meta.outputs.tags }}
           build-args: |
             PORT=8888
